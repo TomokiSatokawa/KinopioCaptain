@@ -4,7 +4,7 @@ using UnityEngine.Events;
 
 namespace InGame.Gimmick
 {
-    public class SwitchGimmick : MonoBehaviour, IInteractable, SwitchInterface.IInteractPromptProvider
+    public class SwitchGimmick : MonoBehaviour, IInteractable, IInteractPromptProvider
     {
         [Header("引っこ抜き(上昇アニメーション完了後に実行)")]
         [SerializeField] private GameObject _switchEraseObject;

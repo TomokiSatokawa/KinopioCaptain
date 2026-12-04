@@ -83,7 +83,7 @@ namespace InGame.Player
             {
                 if (!interactable.CanInteract()) continue;
 
-                float sqr = interactable is SwitchInterface.IInteractPromptProvider p
+                float sqr = interactable is IInteractPromptProvider p
                     ? (p.PromptWorldPosition - transform.position).sqrMagnitude
                     : float.MaxValue;
 
@@ -106,7 +106,7 @@ namespace InGame.Player
             {
                 _currentTarget = target;
 
-                if (target is SwitchInterface.IInteractPromptProvider provider && provider.PromptSprite != null)
+                if (target is IInteractPromptProvider provider && provider.PromptSprite != null)
                 {
                     _promptImage.sprite = provider.PromptSprite;
                     _promptImage.enabled = true;
@@ -117,7 +117,7 @@ namespace InGame.Player
                 }
             }
 
-            if (_promptImage.enabled && _currentTarget is SwitchInterface.IInteractPromptProvider p)
+            if (_promptImage.enabled && _currentTarget is IInteractPromptProvider p)
             {
                 UpdatePromptPosition(p.PromptWorldPosition);
             }
