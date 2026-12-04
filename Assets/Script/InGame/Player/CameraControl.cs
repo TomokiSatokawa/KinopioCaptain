@@ -1,11 +1,13 @@
 using Common;
 using DG.Tweening;
+using Input;
+using R3;
 using UnityEngine;
 
 namespace InGame.Player
 {
     /// <summary>
-    /// ã‚«ãƒ¡ãƒ©åˆ¶å¾¡
+    /// ƒJƒƒ‰§Œä
     /// </summary>
     public class CameraControl : MonoBehaviour
     {
@@ -40,20 +42,14 @@ namespace InGame.Player
         private Tween _quickRotationTween;
         private Vector3 _currentEuler = Vector3.zero;
 
-        private void Update()
+        private void Start()
         {
-            if (InputService.Player.Zoom.Down)
-                SwitchZoom();
-
-            if (InputService.Player.CameraRotationLeft.Down)
-                QuickRotation(1);
-
-            if (InputService.Player.CameraRotationRight.Down)
-                QuickRotation(-1);
-
+            InputManager.Zoom.Subscribe(_ => SwitchZoom());
+            InputManager.CameraRotationLeft.Where(x => x).Subscribe(_ => QuickRotation(1));
+            InputManager.CameraRotationRight.Where(x => x).Subscribe(_ => QuickRotation(-1));
         }
 
-        private void LateUpdate()
+        private void Update()
         {
             CameraRotation();
             CameraPosition();
@@ -61,7 +57,7 @@ namespace InGame.Player
 
         private void CameraRotation()
         {
-            var input = InputService.Player.Look.Value;
+            var input = InputManager.Look;
 
             input.x *= _horizontalSpeed * Time.deltaTime;
             input.y *= _verticalSpeed * Time.deltaTime;
@@ -87,10 +83,10 @@ namespace InGame.Player
 
         private void SwitchZoom()
         {
-            //ã‚ºãƒ¼ãƒ ä¸­ã¯ã‚ºãƒ¼ãƒ ã—ãªã„
+            //ƒY[ƒ€’†‚ÍƒY[ƒ€‚µ‚È‚¢
             if (_zoomTween?.active ?? false) return;
 
-            //æ¬¡ã®Indexã«ã™ã‚‹
+            //Ÿ‚ÌIndex‚É‚·‚é
             _currentZoomIndex = (_currentZoomIndex + 1) % _zoomAmount.Length;
 
             _zoomTween = _camera.DOLocalMoveZ(_zoomAmount[_currentZoomIndex], _zoomDuration).SetEase(_zoomEase);
@@ -99,7 +95,7 @@ namespace InGame.Player
 
         private void QuickRotation(float amount)
         {
-            //å›è»¢ä¸­ã¯å›è»¢ã•ã›ãªã„
+            //‰ñ“]’†‚Í‰ñ“]‚³‚¹‚È‚¢
             if (_quickRotationTween?.active ?? false) return;
 
             float startAngle = _currentEuler.y;
@@ -120,8 +116,7 @@ namespace InGame.Player
         {
             _shakeTween?.Complete();
 
-            // ã‚«ãƒ¡ãƒ©ã®ãƒ­ãƒ¼ã‚«ãƒ«Xæ–¹å‘(ç”»é¢ã®æ¨ªæ–¹å‘)ã«æºã‚‰ã™
-            _shakeTween = _camera.DOPunchPosition(Vector3.right * _shakeStrength, duration, Mathf.RoundToInt(_shakeVibrato * duration), _shakeElasticity);
+            _shakeTween = _camera.DOPunchPosition(Vector3.right * _shakeStrength, duration,Mathf.RoundToInt(_shakeVibrato * duration), _shakeElasticity);
         }
 
         private void OnDestroy()

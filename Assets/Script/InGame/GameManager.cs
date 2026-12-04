@@ -6,11 +6,18 @@ namespace InGame
     public class GameManager : SingletonMonoBehaviour<GameManager>
     {
         private PlayerStatus _status;
-        public PlayerStatus Status => _status;
-
-        private void Start()
+        // Status‚ª—v‹‚³‚ê‚½“_‚Å‰Šú‰»‚·‚é
+        public PlayerStatus Status
         {
-            _status = new();
+            get
+            {
+                if (_status == null)
+                {
+                    _status = new PlayerStatus();
+                }
+
+                return _status;
+            }
         }
     }
 }

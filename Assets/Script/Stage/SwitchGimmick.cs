@@ -1,12 +1,10 @@
 using DG.Tweening;
-using InGame.Player;
-using InGame.Stage;
 using UnityEngine;
 using UnityEngine.Events;
 
 namespace InGame.Gimmick
 {
-    public class SwitchGimmick : MonoBehaviour, IInteractable
+    public class SwitchGimmick : MonoBehaviour, IInteractable, IInteractPromptProvider
     {
         [Header("引っこ抜き(上昇アニメーション完了後に実行)")]
         [SerializeField] private GameObject _switchEraseObject;
@@ -19,14 +17,20 @@ namespace InGame.Gimmick
         [SerializeField] private float _raiseDuration = 0.5f;
         [SerializeField] private Ease _raiseEase = Ease.OutQuad;
 
+        [Header("インタラクト案内の画像")]
+        [SerializeField] private Sprite _promptSprite;
+        [SerializeField] private Transform _promptAnchor;
+
         [Header("イベント")]
         [SerializeField] private UnityEvent _onInteract;
         [SerializeField] private UnityEvent _onSwitchOn;
 
-        public float InteractDuration => _raiseDuration;
-
         private bool _isUsed;
         private Sequence _sequence;
+
+        public Sprite PromptSprite => _promptAnchor != null ? _promptSprite : null;
+        public Vector3 PromptWorldPosition =>
+            _promptAnchor != null ? _promptAnchor.position : transform.position;
 
         private void Awake()
         {
@@ -35,6 +39,10 @@ namespace InGame.Gimmick
             {
                 Debug.LogError($"[SwitchGimmick] 必須のInspector参照が設定されていません。 {this}");
                 enabled = false;
+            }
+            if (_promptAnchor == null)
+            {
+                Debug.LogWarning($"[SwitchGimmick] Prompt Anchor が未設定です。吹き出しは出ません。 {name}", this);
             }
         }
 
