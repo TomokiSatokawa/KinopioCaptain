@@ -15,6 +15,7 @@ TagManager:
   - Ground
   - Obstacle
   - SilhouetteTarget
+  - Enemy
   - Block
   - 
   - 
