@@ -193,7 +193,7 @@ GameObject:
   - component: {fileID: 2622167288343235351}
   m_Layer: 0
   m_Name: CoinPlant
-  m_TagString: Untagged
+  m_TagString: Item
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -253,6 +253,7 @@ MonoBehaviour:
   _availableMaterial: {fileID: 2100000, guid: ea9646649ffc526468c09611e06c6745, type: 2}
   _usedMaterial: {fileID: 2100000, guid: d1f8d972c95dfc448947d1e2fb07a475, type: 2}
   _initialCoinCount: 1
+  _interactDuration: 0.1
 --- !u!1 &7505202380508725613
 GameObject:
   m_ObjectHideFlags: 0

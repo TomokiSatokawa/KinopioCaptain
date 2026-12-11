@@ -1,9 +1,7 @@
+using System;
 using Cysharp.Threading.Tasks;
 using InGame.Common;
 using InGame.Gimmick;
-using Input;
-using R3;
-using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -37,7 +35,6 @@ namespace InGame.Player
         private void Start()
         {
             _filter = new(_detector);
-            InputManager.Interact.Subscribe(_ => Interact()).RegisterTo(destroyCancellationToken);
 
             _worldCamera = Camera.main;
             if (_canvas != null)
@@ -58,6 +55,11 @@ namespace InGame.Player
         private void Update()
         {
             UpdatePrompt();
+
+            if (InputService.Player.Interact.Down)
+            {
+                Interact();
+            }
         }
 
         public void Interact()
@@ -153,7 +155,7 @@ namespace InGame.Player
 
         private async UniTask Stillness()
         {
-            _playerControl.IsMovingInteract = false;
+            var token = _playerControl.IgnoreMoveInput.RegisterFlag();
             IsInteractStop = true;
 
 
@@ -165,7 +167,7 @@ namespace InGame.Player
             {
             }
 
-            _playerControl.IsMovingInteract = true;
+            _playerControl.IgnoreMoveInput.UnregisterFlag(token);
             IsInteractStop = false;
         }
 
