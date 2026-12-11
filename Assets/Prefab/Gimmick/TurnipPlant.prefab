@@ -226,7 +226,7 @@ GameObject:
   - component: {fileID: 4935342401172950048}
   m_Layer: 0
   m_Name: TurnipPlant
-  m_TagString: Untagged
+  m_TagString: Item
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -287,6 +287,8 @@ MonoBehaviour:
   _usedMaterial: {fileID: 2100000, guid: d1f8d972c95dfc448947d1e2fb07a475, type: 2}
   _turnipPrefab: {fileID: 0}
   _playerEquipment: {fileID: 0}
+  _interactor: {fileID: 0}
+  _interactDuration: 0.1
 --- !u!1 &6736900270072498130
 GameObject:
   m_ObjectHideFlags: 0
