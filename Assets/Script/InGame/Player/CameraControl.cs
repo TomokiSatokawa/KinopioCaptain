@@ -24,7 +24,7 @@ namespace InGame.Player
         [SerializeField] private float _verticalSpeed;
         [SerializeField] private FloatRange _verticalRotationRange;
         [SerializeField] private float _quickRotationSpeed;
-        [SerializeField,Range(0,180)] private float _quickRotationAngle;
+        [SerializeField, Range(0, 180)] private float _quickRotationAngle;
         [Header("Position")]
         [SerializeField] private FloatRange _originPositionRangeZ;
         [SerializeField] private float _followSmoothTime;
@@ -34,6 +34,14 @@ namespace InGame.Player
         [SerializeField] private float[] _zoomAmount;
         [SerializeField] private float _zoomDuration;
         [SerializeField] private Ease _zoomEase;
+
+        [Header("Shake")]
+        [SerializeField] private float _shakeStrength = 0.3f;
+        [SerializeField] private float _shakeDuration = 0.4f;
+        [SerializeField] private int _shakeVibrato = 15;
+        [SerializeField, Range(0, 1)] private float _shakeElasticity = 0.5f;
+
+        private Tween _shakeTween;
 
         private int _currentZoomIndex;
         private Tween _zoomTween;
@@ -95,7 +103,7 @@ namespace InGame.Player
         {
             var pos = _cameraOrigin.position;
             var clampedPlayerPos = _originPositionRangeZ.Clamp(_playerPosition.position.z);
-            pos .z = Mathf.Lerp(pos.z, clampedPlayerPos, Time.deltaTime * _followSmoothTime);
+            pos.z = Mathf.Lerp(pos.z, clampedPlayerPos, Time.deltaTime * _followSmoothTime);
             _cameraOrigin.position = pos;
         }
 
@@ -153,6 +161,18 @@ namespace InGame.Player
                     _currentEuler.y = angle;
                     _cameraOrigin.rotation = Quaternion.Euler(_currentEuler);
                 });
+        }
+
+        public void Shake(float duration = 0.3f)
+        {
+            _shakeTween?.Complete();
+
+            _shakeTween = _camera.DOPunchPosition(Vector3.right * _shakeStrength, duration,Mathf.RoundToInt(_shakeVibrato * duration), _shakeElasticity);
+        }
+
+        private void OnDestroy()
+        {
+            _shakeTween?.Kill();
         }
     }
 }
