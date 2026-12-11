@@ -54,14 +54,15 @@ namespace InGame.Player
         public bool IsMovingInteract = true;
 
         public bool IsGround => _isGround;
-        void Update()
-        {
-            _dustCloudEffect.Pause();
-            _ladderMovement.Initialize(this.transform, () =>
-            {
-                _playerRigidbody.isKinematic = false;
-            });
-        }
+
+        //void Update()
+        //{
+        //    //_dustCloudEffect.Pause();
+        //    //_ladderMovement.Initialize(this.transform, () =>
+        //    //{
+        //    //    _playerRigidbody.isKinematic = false;
+        //    //});
+        //}
 
         private void Update()
         {

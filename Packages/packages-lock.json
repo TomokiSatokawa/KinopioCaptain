@@ -14,6 +14,23 @@
       "dependencies": {},
       "hash": "acc1c7bc9ea34c33b830e40316fca52553878d29"
     },
+    "com.mackysoft.serializereference-extensions": {
+      "version": "https://github.com/mackysoft/Unity-SerializeReferenceExtensions.git?path=Assets/MackySoft/MackySoft.SerializeReferenceExtensions",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "cfefa0d9cba48a04ef65bea1bd2604c991a780c2"
+    },
+    "com.t0m0.corekit": {
+      "version": "https://github.com/TomokiSatokawa/CoreKitLibrary.git?path=/Packages/com.t0m0.corekit",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {
+        "com.unity.inputsystem": "1.14.0",
+        "com.cysharp.unitask": "2.5.11"
+      },
+      "hash": "c8546028fd7bfeca217682a33ecda5df6997bb2b"
+    },
     "com.unity.2d.animation": {
       "version": "13.0.6",
       "depth": 1,
