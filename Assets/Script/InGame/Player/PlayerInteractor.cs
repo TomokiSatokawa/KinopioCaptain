@@ -153,7 +153,7 @@ namespace InGame.Player
 
         private async UniTask Stillness()
         {
-            _playerControl.IsMovingInteract = false;
+            var token = _playerControl.IgnoreMoveInput.RegisterFlag();
             IsInteractStop = true;
 
 
@@ -165,7 +165,7 @@ namespace InGame.Player
             {
             }
 
-            _playerControl.IsMovingInteract = true;
+            _playerControl.IgnoreMoveInput.UnregisterFlag(token);
             IsInteractStop = false;
         }
 

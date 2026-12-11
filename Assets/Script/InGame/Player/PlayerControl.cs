@@ -1,8 +1,6 @@
+using CoreKit;
 using InGame.Stage;
-using Input;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 namespace InGame.Player
 {
@@ -11,6 +9,7 @@ namespace InGame.Player
     {
         [SerializeField] private Rigidbody _playerRigidbody;
         [SerializeField] private float _gravityPower;
+        [SerializeField] private ParticleSystem _dustCloudEffect;
         [Header("Ground")]
         [SerializeField] private CapsuleCollider _capsuleCollider;
         [SerializeField] private float _groundDistance;
@@ -18,20 +17,21 @@ namespace InGame.Player
         [Header("Move")]
         [SerializeField] private Transform _cameraTransform;
         [SerializeField] private float _moveSpeed = 5f;
+        [SerializeField] private float _dashSpeed = 10f;
         [SerializeField] private float _lookSpeed = 5f;
         [Header("Slope")]
         [SerializeField] private float _slopeRayPos;
         [SerializeField] private float _slopeRayDistance;
         [Header("Step")]
-        [Tooltip("逋ｻ繧後ｋ谿ｵ蟾ｮ縺ｮ譛螟ｧ縺ｮ鬮倥＆")]
+        [Tooltip("登れる段差の最大の高さ")]
         [SerializeField] private float _stepMaxHeight = 0.4f;
-        [Tooltip("雜ｳ蜈�°繧峨←繧後□縺台ｸ翫〒谿ｵ蟾ｮ(螢)繧呈､懃衍縺吶ｋ縺")]
+        [Tooltip("足元からどれだけ上で段差(壁)を検知するか")]
         [SerializeField] private float _stepLowOffset = 0.05f;
-        [Tooltip("繧ｫ繝励そ繝ｫ縺ｮ螟門�縺ｫ縺ｩ繧後□縺大�縺ｾ縺ｧ谿ｵ蟾ｮ繧呈爾縺吶°")]
+        [Tooltip("カプセルの外側にどれだけ先まで段差を探すか")]
         [SerializeField] private float _stepCheckDistance = 0.15f;
-        [Tooltip("谿ｵ蟾ｮ繧堤匳繧矩溘＆ (m/s)")]
+        [Tooltip("段差を登る速さ (m/s)")]
         [SerializeField] private float _stepUpSpeed = 6f;
-        [Tooltip("谿ｵ蟾ｮ繧堤匳縺｣縺溽峩蠕後↓驥榊鴨繧呈ｭ｢繧√※蜑埼ｲ繧堤ｶ壹￠繧区凾髢(遘)")]
+        [Tooltip("段差を登った直後に重力を止めて前進を続ける時間(秒)")]
         [SerializeField] private float _stepGraceTime = 0.15f;
         [Header("Ladder")]
         [SerializeField] private LadderMovement _ladderMovement;
@@ -39,30 +39,31 @@ namespace InGame.Player
         private Vector3 _velocity;
         private bool _isGround;
 
-        //谿ｵ蟾ｮ繧堤匳縺｣縺溽峩蠕後�迪ｶ莠医ち繧､繝槭�(0繧医ｊ螟ｧ縺阪＞髢薙�驥榊鴨繧呈ｭ｢繧√ｋ)
+        //段差を登った直後の猶予タイマー(0より大きい間は重力を止める)
         private float _stepGraceTimer;
 
-        //谿ｵ蟾ｮ讀懃衍縺ｫ菴ｿ縺�ay縺ｮ隗貞ｺｦ(豁｣髱｢縺ｨ蟾ｦ蜿ｳ45蠎ｦ)
+        //段差検知に使うRayの角度(正面と左右45度)
         private static readonly float[] StepRayAngles = { 0f, 45f, -45f };
 
-        //縺薙ｌ繧医ｊ荳雁髄縺阪�髱｢縺ｯ縲梧ｭｩ縺代ｋ髱｢縲阪→縺励※謇ｱ縺(邏45蠎ｦ)
+        //これより上向きの面は「歩ける面」として扱う(約45度)
         private const float WalkableNormalY = 0.7f;
 
-        //縺�＃縺丞ｺ翫う繝ｳ繧ｿ繝ｼ繝輔ぉ繝ｼ繧ｹ(荵励▲縺ｦ縺�↑縺�ｴ蜷医� null)
+        //うごく床インターフェース(乗っていない場合は null)
         private IMovingFloor _movingFloor;
 
-        public bool IsMovingInteract = true;
+        /// <summary> 移動不可にする </summary>
+        public readonly FlagRegistry IgnoreMoveInput = new();
 
         public bool IsGround => _isGround;
 
-        //void Update()
-        //{
-        //    //_dustCloudEffect.Pause();
-        //    //_ladderMovement.Initialize(this.transform, () =>
-        //    //{
-        //    //    _playerRigidbody.isKinematic = false;
-        //    //});
-        //}
+        private void Start()
+        {
+            _dustCloudEffect.Pause();
+            _ladderMovement.Initialize(this.transform, () =>
+            {
+                _playerRigidbody.isKinematic = false;
+            });
+        }
 
         private void Update()
         {
@@ -90,8 +91,10 @@ namespace InGame.Player
             forward.Normalize();
             right.Normalize();
 
-            var input = InputManager.Move.normalized;
-            if (!IsMovingInteract) input = Vector2.zero;
+            var input = InputService.Player.Move.Value;
+
+            if (IgnoreMoveInput.Flag || _ladderMovement.IsTransit) input = Vector2.zero;
+
             var direction = input.x * right + input.y * forward;
 
             var moveVector = CalculateMovementVector(direction);
@@ -106,11 +109,10 @@ namespace InGame.Player
             StepUp(direction);
             AddGravity();
             ApplyVelocity();
-
         }
 
         /// <summary>
-        /// 繧ｫ繝励そ繝ｫ繧ｳ繝ｩ繧､繝繝ｼ縺ｮ譛荳狗せ(繝ｯ繝ｼ繝ｫ繝牙ｺｧ讓)
+        /// カプセルコライダーの最下点(ワールド座標)
         /// </summary>
         private Vector3 GetCapsuleBottom()
         {
@@ -120,7 +122,7 @@ namespace InGame.Player
         }
 
         /// <summary>
-        /// 謗･蝨ｰ蛻､螳
+        /// 接地判定
         /// </summary>
         private void GroundCheck()
         {
@@ -149,21 +151,21 @@ namespace InGame.Player
         }
 
         /// <summary>
-        /// 騾ｲ陦梧婿蜷代↓逋ｻ繧後ｋ谿ｵ蟾ｮ縺後≠繧後�縲∝ｰ代＠縺壹▽謖√■荳翫￡縺ｦ荵励ｊ雜翫∴繧
+        /// 進行方向に登れる段差があれば、少しずつ持ち上げて乗り越える
         /// </summary>
         private void StepUp(Vector3 direction)
         {
             _stepGraceTimer = Mathf.Max(0f, _stepGraceTimer - Time.fixedDeltaTime);
 
-            //蜈･蜉帙′縺ｪ縺�凾縺ｯ菴輔ｂ縺励↑縺
+            //入力がない時は何もしない
             if (direction.sqrMagnitude < 0.0001f) return;
 
-            //遨ｺ荳ｭ縺ｧ縺ｯ逋ｻ繧峨↑縺(逋ｻ縺｣縺ｦ縺�ｋ譛荳ｭ縺ｯ迪ｶ莠医ち繧､繝槭�縺ｧ邯咏ｶ壹☆繧)
+            //空中では登らない(登っている最中は猶予タイマーで継続する)
             if (!_isGround && _stepGraceTimer <= 0f) return;
 
             Vector3 moveDirection = direction.normalized;
 
-            //豁｣髱｢縺ｨ蟾ｦ蜿ｳ譁懊ａ縺ｮRay縺ｧ谿ｵ蟾ｮ繧呈爾縺
+            //正面と左右斜めのRayで段差を探す
             float stepHeight = 0f;
             bool found = false;
             foreach (float angle in StepRayAngles)
@@ -178,16 +180,16 @@ namespace InGame.Player
 
             if (!found) return;
 
-            //谿ｵ蟾ｮ縺ｮ鬮倥＆繧定ｶ�∴縺ｪ縺�ｯ�峇縺ｧ縲∽ｸ螳夐溷ｺｦ縺ｧ謖√■荳翫￡繧
+            //段差の高さを超えない範囲で、一定速度で持ち上げる
             float lift = Mathf.Min(stepHeight, _stepUpSpeed * Time.fixedDeltaTime);
             _playerRigidbody.position += Vector3.up * lift;
 
-            //逋ｻ縺｣縺ｦ縺�ｋ髢薙�謗･蝨ｰ縺悟､悶ｌ縺ｦ繧る㍾蜉帙〒關ｽ縺ｨ縺輔↑縺
+            //登っている間は接地が外れても重力で落とさない
             _stepGraceTimer = _stepGraceTime;
         }
 
         /// <summary>
-        /// dir 譁ｹ蜷代↓逋ｻ繧後ｋ谿ｵ蟾ｮ縺後≠繧九°隱ｿ縺ｹ縲√≠繧後�雜ｳ蜈�°繧峨�鬮倥＆繧定ｿ斐☆
+        /// dir 方向に登れる段差があるか調べ、あれば足元からの高さを返す
         /// </summary>
         private bool TryGetStepHeight(Vector3 dir, out float stepHeight)
         {
@@ -196,9 +198,9 @@ namespace InGame.Player
             Vector3 bottom = GetCapsuleBottom();
             float distance = _capsuleCollider.radius + _stepCheckDistance;
 
-            //荳句�縺ｮRay: 雜ｳ蜈�☆縺蝉ｸ翫〒谿ｵ蟾ｮ縺ｮ螢√↓蠖薙◆繧九°
+            //下側のRay: 足元すぐ上で段差の壁に当たるか
             Vector3 lowerOrigin = bottom + Vector3.up * _stepLowOffset;
-            //荳雁�縺ｮRay: 逋ｻ繧後ｋ鬮倥＆縺ｮ荳企剞縺ｧ螢√↓蠖薙◆繧峨↑縺�°
+            //上側のRay: 登れる高さの上限で壁に当たらないか
             Vector3 upperOrigin = bottom + Vector3.up * _stepMaxHeight;
 
             Debug.DrawRay(lowerOrigin, dir * distance, Color.red);
@@ -208,15 +210,15 @@ namespace InGame.Player
                     _groundLayer, QueryTriggerInteraction.Ignore))
                 return false;
 
-            //縺ｪ縺繧峨°縺ｪ蝮ゅ� CalculateMovementVector 蛛ｴ縺ｫ莉ｻ縺帙ｋ
+            //なだらかな坂は CalculateMovementVector 側に任せる
             if (lowerHit.normal.y > WalkableNormalY) return false;
 
-            //荳雁�縺ｫ繧ょ｣√′縺ゅｋ縺ｪ繧蛾ｫ倥☆縺弱※逋ｻ繧後↑縺
+            //上側にも壁があるなら高すぎて登れない
             if (Physics.Raycast(upperOrigin, dir, distance,
                     _groundLayer, QueryTriggerInteraction.Ignore))
                 return false;
 
-            //螢√�蟆代＠螂･縺九ｉ逵滉ｸ九↓Ray繧帝｣帙�縺励※縲∵ｮｵ蟾ｮ縺ｮ荳企擇縺ｮ鬮倥＆繧呈ｸｬ繧
+            //壁の少し奥から真下にRayを飛ばして、段差の上面の高さを測る
             Vector3 inward = -Vector3.ProjectOnPlane(lowerHit.normal, Vector3.up).normalized;
             Vector3 topOrigin = lowerHit.point + inward * 0.05f;
             topOrigin.y = upperOrigin.y;
@@ -225,7 +227,7 @@ namespace InGame.Player
                     _groundLayer, QueryTriggerInteraction.Ignore))
                 return false;
 
-            //荳企擇縺梧ｭｩ縺代↑縺�ｧ貞ｺｦ縺ｪ繧臥匳繧峨↑縺
+            //上面が歩けない角度なら登らない
             if (topHit.normal.y < WalkableNormalY) return false;
 
             stepHeight = topHit.point.y - bottom.y;
@@ -234,13 +236,34 @@ namespace InGame.Player
 
         private void MovePlayer(Vector3 direction)
         {
-            Vector3 move = direction * _moveSpeed;// * Time.deltaTime;
+
+            float speed;
+            bool isDash = InputService.Player.Dash.Key;
+
+            if (isDash)
+            {
+                speed = _dashSpeed;
+
+                if (direction.magnitude > 0f && _dustCloudEffect.isStopped)
+                    _dustCloudEffect.Play();
+            }
+            else
+            {
+                speed = _moveSpeed;
+
+                if (!_dustCloudEffect.isStopped)
+                    _dustCloudEffect.Stop();
+            }
+
+            Vector3 move = direction * speed; //* Time.fixedDeltaTime;
             _velocity = move;
+
+
         }
 
         private void AddGravity()
         {
-            //谿ｵ蟾ｮ繧堤匳縺｣縺ｦ縺�ｋ髢(迪ｶ莠井ｸｭ)縺ｯ驥榊鴨繧呈ｭ｢繧√※縲∝燕騾ｲ縺ｮ騾溷ｺｦ繧剃ｿ昴▽
+            //段差を登っている間(猶予中)は重力を止めて、前進の速度を保つ
             if (!_isGround && _stepGraceTimer <= 0f)
             {
                 _velocity = -Vector3.up * _gravityPower;
@@ -261,6 +284,8 @@ namespace InGame.Player
 
         private void LookPlayer(Vector3 direction)
         {
+            if (direction == Vector3.zero) return;
+
             Quaternion from = transform.rotation;
             Quaternion to = Quaternion.LookRotation(direction);
             transform.rotation = Quaternion.RotateTowards(from, to, _lookSpeed * Time.deltaTime);
