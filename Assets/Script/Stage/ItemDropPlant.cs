@@ -121,7 +121,7 @@ public class ItemDropPlant : PlantBase, IInteractable
         Vector3 landPos = transform.position + _landOffset;
         Vector3 peakPos = landPos + Vector3.up * _riseHeight;
 
-        GameObject obj = Instantiate(_spawnObject, startPos, Quaternion.identity);
+        GameObject obj = Instantiate(_spawnObject, startPos, transform.rotation);
         Transform t = obj.transform;
 
         Sequence seq = DOTween.Sequence();
