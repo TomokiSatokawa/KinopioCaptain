@@ -1,4 +1,6 @@
 using System;
+using Input;
+using R3;
 using UnityEngine;
 
 namespace InGame.Gimmick
@@ -29,7 +31,7 @@ namespace InGame.Gimmick
         //“Š‚°‚é‚Æ‚±‚ë
         private void Start()
         {
-            InputService.Player.Interact.OnPressed(Throw);
+            InputManager.Interact.Subscribe(_ => Throw()).RegisterTo(destroyCancellationToken);
         }
 
         public void Initialize(Action throwAction)
