@@ -42,5 +42,12 @@ namespace InGame.Gimmick
             _playerEquipment.Remove(EquipmentPosition.Overhead);
             _interactor.IgnoreInteract = false;
         }
+
+        [ContextMenu("SetComponent")]
+        private void SetComponent()
+        {
+            _playerEquipment = FindAnyObjectByType<PlayerEquipment>();
+            _interactor = FindAnyObjectByType<PlayerInteractor>();
+        }
     }
 }

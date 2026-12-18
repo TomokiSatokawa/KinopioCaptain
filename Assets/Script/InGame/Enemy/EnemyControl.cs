@@ -4,6 +4,7 @@ using UnityEngine.AI;
 
 public class EnemyControl : MonoBehaviour
 {
+    [SerializeField] private Transform[] _patrolPoints;
     [SerializeField] private NavMeshAgent _agent;
     [SerializeField] private Transform _target;
     [SerializeField] private float _range = 8;
@@ -13,6 +14,9 @@ public class EnemyControl : MonoBehaviour
 
     private float _halfRad;
     private float _cosA;
+    private EnemyActionState _actionState = new EnemyActionState();
+
+    private int _currentPoint = 0;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -21,12 +25,20 @@ public class EnemyControl : MonoBehaviour
         _cosA = Mathf.Cos(_halfRad);
 
         _agent = GetComponent<NavMeshAgent>();
+        _actionState = EnemyActionState.Patrol;
+        _agent.isStopped = false;
+        _agent.SetDestination(_patrolPoints[_currentPoint].position);
     }
 
     // Update is called once per frame
     void Update()
     {
         CheckTargetRange();
+
+        if(_actionState == EnemyActionState.Patrol)
+        {
+            Patrol();
+        }
     }
 
     private void CheckTargetRange()
@@ -39,19 +51,42 @@ public class EnemyControl : MonoBehaviour
             {
                 if (CheckWall())
                 {
-                    _agent.isStopped = false;
+                    _actionState = EnemyActionState.Chase;
                     _agent.SetDestination(_target.position);
                 }
             }
             else
             {
-                _agent.isStopped = true;
+                _actionState = EnemyActionState.Patrol;
+                ReturnToPatrol();
             }
         }
         else
         {
-            _agent.isStopped = true;
+            _actionState = EnemyActionState.Patrol;
+            ReturnToPatrol();
         }
+    }
+
+    private void Patrol()
+    {
+        if(!_agent.pathPending && _agent.remainingDistance <= _agent.stoppingDistance)
+        {
+            _currentPoint = (_currentPoint + 1) % _patrolPoints.Length;
+
+            _agent.SetDestination(_patrolPoints[_currentPoint].position);
+        }
+    }
+
+    private void ReturnToPatrol()
+    {
+        if(_actionState == EnemyActionState.Chase)
+        {
+            _actionState = EnemyActionState.Patrol;
+            _agent.SetDestination(_patrolPoints[_currentPoint].position);
+        }
+
+        _agent.isStopped = false;
     }
 
     private bool CheckWall()
@@ -73,4 +108,10 @@ public class EnemyControl : MonoBehaviour
 
         return false;
     }
+}
+
+public enum EnemyActionState
+{
+    Chase,
+    Patrol,
 }

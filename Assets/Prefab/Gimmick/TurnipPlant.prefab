@@ -285,7 +285,7 @@ MonoBehaviour:
   _plantRenderer: {fileID: 5748344294033609544}
   _availableMaterial: {fileID: 2100000, guid: ea9646649ffc526468c09611e06c6745, type: 2}
   _usedMaterial: {fileID: 2100000, guid: d1f8d972c95dfc448947d1e2fb07a475, type: 2}
-  _turnipPrefab: {fileID: 0}
+  _turnipPrefab: {fileID: -7509680013804452603, guid: c72008806cdb50b47a566fab7b28ea41, type: 3}
   _playerEquipment: {fileID: 0}
   _interactor: {fileID: 0}
   _interactDuration: 0.1
