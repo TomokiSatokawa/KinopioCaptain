@@ -39,6 +39,8 @@ public class ItemDropPlant : PlantBase, IInteractable
     private bool _isPulling;
     private bool _hasSpawned;
 
+    public float InteractDuration => _pullDuration;
+
     private void Start()
     {
         _pullCount = 0;
@@ -50,12 +52,6 @@ public class ItemDropPlant : PlantBase, IInteractable
             _player = FindFirstObjectByType<PlayerControl>();
 
         SetState(true);
-    }
-
-    private void OnDestroy()
-    {
-        if (_isPulling)
-            SetPlayerMovable(true);
     }
 
     public bool CanInteract()
@@ -72,8 +68,7 @@ public class ItemDropPlant : PlantBase, IInteractable
         _pullCount++;
         _isPulling = true;
 
-        SetPlayerMovable(false);
-
+        var token = _player.IgnoreMoveInput.RegisterFlag();
         bool isFinalPull = _pullCount >= _requiredPullCount;
 
         if (isFinalPull)
@@ -87,14 +82,12 @@ public class ItemDropPlant : PlantBase, IInteractable
             ApplyLeavesMaterial(_pullCount - 1);
         }
 
-        DOVirtual.DelayedCall(_pullDuration, OnPullFinished)
+        DOVirtual.DelayedCall(_pullDuration, () =>
+        {
+            _isPulling = false;
+            _player.IgnoreMoveInput.UnregisterFlag(token);
+        })
                  .SetLink(gameObject);
-    }
-
-    private void OnPullFinished()
-    {
-        _isPulling = false;
-        SetPlayerMovable(true);
     }
 
     private void ApplyLeavesMaterial(int index)
@@ -107,12 +100,6 @@ public class ItemDropPlant : PlantBase, IInteractable
 
         foreach (Renderer r in _stageLeavesObject.GetComponentsInChildren<Renderer>())
             r.material = _pullStageMaterials[index];
-    }
-
-    private void SetPlayerMovable(bool movable)
-    {
-        if (_player != null)
-            _player.IsMovingInteract = movable;
     }
 
     private void Spawn()
