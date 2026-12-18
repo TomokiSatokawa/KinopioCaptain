@@ -39,6 +39,9 @@ public class ItemDropPlant : PlantBase, IInteractable
     private bool _isPulling;
     private bool _hasSpawned;
 
+    [SerializeField] private float _interactDuration = 0.1f;
+    public float InteractDuration => _interactDuration;
+
     private void Start()
     {
         _pullCount = 0;
@@ -111,8 +114,8 @@ public class ItemDropPlant : PlantBase, IInteractable
 
     private void SetPlayerMovable(bool movable)
     {
-        if (_player != null)
-            _player.IsMovingInteract = movable;
+        //if (_player != null)
+        //    _player.IsMovingInteract = movable;
     }
 
     private void Spawn()
