@@ -1,3 +1,4 @@
+using DG.Tweening;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.AI;
@@ -9,6 +10,9 @@ public class EnemyControl : MonoBehaviour
     [SerializeField] private Transform _target;
     [SerializeField] private float _range = 8;
     [SerializeField] private float _halfDeg = 30;
+    [SerializeField] private float _doMoveTime = 0.5f;
+    [SerializeField] private float _doMoveY = 2;
+    [SerializeField] private float _loseRange = 12;
 
     private float _dot;
 
@@ -39,33 +43,76 @@ public class EnemyControl : MonoBehaviour
         {
             Patrol();
         }
+        else if(_actionState == EnemyActionState.Chase)
+        {
+            _agent.SetDestination(_target.position);
+        }
     }
 
     private void CheckTargetRange()
     {
-        if ((_target.position - transform.position).sqrMagnitude <= _range * _range)
+        if(_actionState == EnemyActionState.Jumping)
+        {
+            return;
+        }
+
+        float distaceSqr = (_target.position - transform.position).sqrMagnitude;
+
+        if(_actionState == EnemyActionState.Chase)
+        {
+            if(distaceSqr > _loseRange * _loseRange)
+            {
+                ReturnToPatrol();
+            }
+
+            return;
+        }
+
+        if(distaceSqr <= _range * _range)
         {
             _dot = Vector3.Dot(transform.forward, (_target.position - transform.position).normalized);
 
-            if (_dot > _cosA)
+            if(_dot > _cosA && CheckWall())
             {
-                if (CheckWall())
-                {
-                    _actionState = EnemyActionState.Chase;
-                    _agent.SetDestination(_target.position);
-                }
-            }
-            else
-            {
-                _actionState = EnemyActionState.Patrol;
-                ReturnToPatrol();
+                StartChase();
             }
         }
-        else
+    }
+
+    private void StartChase()
+    {
+        if (_actionState != EnemyActionState.Patrol)
         {
-            _actionState = EnemyActionState.Patrol;
-            ReturnToPatrol();
+            return;
         }
+
+        _actionState = EnemyActionState.Jumping;
+
+        _agent.isStopped = true;
+        _agent.updatePosition = false;
+
+        DOTween.Sequence()
+            .Append(
+                this.transform.DOMoveY(_doMoveY, _doMoveTime)
+                .SetEase(Ease.OutQuad)
+                .SetRelative()
+            )
+            .Append(
+                this.transform.DOMoveY(-_doMoveY, _doMoveTime)
+                .SetEase(Ease.OutQuad)
+                .SetRelative()
+            )
+            .OnComplete(() =>
+            {
+                _actionState = EnemyActionState.Chase;
+                _agent.nextPosition = transform.position;
+
+                _agent.isStopped = false;
+                _agent.updatePosition = true;
+                _agent.updateRotation = true;
+
+                _agent.SetDestination(_target.position);
+            });
     }
 
     private void Patrol()
@@ -80,9 +127,10 @@ public class EnemyControl : MonoBehaviour
 
     private void ReturnToPatrol()
     {
-        if(_actionState == EnemyActionState.Chase)
+        if(_actionState != EnemyActionState.Patrol)
         {
             _actionState = EnemyActionState.Patrol;
+            Debug.Log("StateÇPatrolÇ…ïœçX");
             _agent.SetDestination(_patrolPoints[_currentPoint].position);
         }
 
@@ -113,5 +161,6 @@ public class EnemyControl : MonoBehaviour
 public enum EnemyActionState
 {
     Chase,
+    Jumping,
     Patrol,
 }
