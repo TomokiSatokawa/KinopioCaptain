@@ -1,3 +1,4 @@
+using InGame;
 using InGame.Item;
 using UnityEngine;
 
@@ -6,6 +7,7 @@ public class Coin : MonoBehaviour, ICollectible
     [SerializeField] private string _name = "defaultItemName";
     [SerializeField] private float _move = 0.5f;
     [SerializeField] private float _moveSpeed = 1f;
+    [SerializeField, Min(1)] private int _coinAmount = 1;
 
     private Vector3 _firstPosition;
 
@@ -13,6 +15,7 @@ public class Coin : MonoBehaviour, ICollectible
 
     public void OnPlayerTouch()
     {
+        GameManager.Instance.Status.AddCoin(_coinAmount);
         Destroy(this.gameObject);
     }
 
