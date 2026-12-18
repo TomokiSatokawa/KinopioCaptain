@@ -5,32 +5,32 @@ using UnityEngine;
 
 public class ItemDropPlant : PlantBase, IInteractable
 {
-    [Header("ˆø‚«”²‚«")]
-    [Tooltip("ƒAƒCƒeƒ€‚ªo‚é‚Ü‚Å‚É•K—v‚Èˆø‚«”²‚«‰ñ”")]
+    [Header("å¼•ãæŠœã")]
+    [Tooltip("ã‚¢ã‚¤ãƒ†ãƒ ãŒå‡ºã‚‹ã¾ã§ã«å¿…è¦ãªå¼•ãæŠœãå›žæ•°")]
     [SerializeField] private int _requiredPullCount = 3;
-    [Tooltip("ˆø‚«”²‚«’†‚ÉƒvƒŒƒCƒ„[‚ª“®‚¯‚È‚­‚È‚éŽžŠÔi•bj")]
+    [Tooltip("å¼•ãæŠœãä¸­ã«ãƒ—ãƒ¬ã‚¤ãƒ¤ãƒ¼ãŒå‹•ã‘ãªããªã‚‹æ™‚é–“ï¼ˆç§’ï¼‰")]
     [SerializeField] private float _pullDuration = 0.8f;
-    [Tooltip("ƒ}ƒeƒŠƒAƒ‹‚ð•Ï‚¦‚½‚¢—t‚Ì GameObjectiPlantBase ‚Ì Leaves Object ‚Æ“¯‚¶‚à‚Ì‚ð“o˜^j")]
+    [Tooltip("ãƒžãƒ†ãƒªã‚¢ãƒ«ã‚’å¤‰ãˆãŸã„è‘‰ã® GameObjectï¼ˆPlantBase ã® Leaves Object ã¨åŒã˜ã‚‚ã®ã‚’ç™»éŒ²ï¼‰")]
     [SerializeField] private GameObject _stageLeavesObject;
-    [Tooltip("“r’†’iŠK‚Ìƒ}ƒeƒŠƒAƒ‹i1‰ñ–Ú=—v‘f0A2‰ñ–Ú=—v‘f1cj")]
+    [Tooltip("é€”ä¸­æ®µéšŽã®ãƒžãƒ†ãƒªã‚¢ãƒ«ï¼ˆ1å›žç›®=è¦ç´ 0ã€2å›žç›®=è¦ç´ 1â€¦ï¼‰")]
     [SerializeField] private Material[] _pullStageMaterials;
     [SerializeField] private PlayerControl _player;
 
-    [Header("oŒ»‚³‚¹‚é‚à‚Ì")]
+    [Header("å‡ºç¾ã•ã›ã‚‹ã‚‚ã®")]
     [SerializeField] private GameObject _spawnObject;
 
-    [Header("oŒ»ˆÊ’uE’…’nˆÊ’ui‚±‚ÌA•¨‚©‚ç‚Ìƒ[ƒJƒ‹‘Š‘Îj")]
-    [Tooltip("oŒ»ŠJŽnˆÊ’u")]
+    [Header("å‡ºç¾ä½ç½®ãƒ»ç€åœ°ä½ç½®ï¼ˆã“ã®æ¤ç‰©ã‹ã‚‰ã®ãƒ­ãƒ¼ã‚«ãƒ«ç›¸å¯¾ï¼‰")]
+    [Tooltip("å‡ºç¾é–‹å§‹ä½ç½®")]
     [SerializeField] private Vector3 _spawnOffset = new Vector3(0f, 0.5f, 0f);
-    [Tooltip("ÅI“I‚É’…’n‚·‚éˆÊ’ui“ªãj")]
+    [Tooltip("æœ€çµ‚çš„ã«ç€åœ°ã™ã‚‹ä½ç½®ï¼ˆé ­ä¸Šï¼‰")]
     [SerializeField] private Vector3 _landOffset = new Vector3(0f, 1f, 0f);
 
-    [Header("ƒAƒjƒ[ƒVƒ‡ƒ“")]
-    [Tooltip("’…’nˆÊ’u‚©‚ç‚³‚ç‚É‚Ç‚ê‚¾‚¯ã¸‚·‚é‚©")]
+    [Header("ã‚¢ãƒ‹ãƒ¡ãƒ¼ã‚·ãƒ§ãƒ³")]
+    [Tooltip("ç€åœ°ä½ç½®ã‹ã‚‰ã•ã‚‰ã«ã©ã‚Œã ã‘ä¸Šæ˜‡ã™ã‚‹ã‹")]
     [SerializeField] private float _riseHeight = 1.5f;
     [SerializeField] private float _riseDuration = 0.6f;
     [SerializeField] private float _fallDuration = 0.8f;
-    [Tooltip("ã¸’†‚Ì‰ñ“]—ÊiƒfƒtƒHƒ‹ƒg‚ÍYŽ²1‰ñ“]j")]
+    [Tooltip("ä¸Šæ˜‡ä¸­ã®å›žè»¢é‡ï¼ˆãƒ‡ãƒ•ã‚©ãƒ«ãƒˆã¯Yè»¸1å›žè»¢ï¼‰")]
     [SerializeField] private Vector3 _rotation = new Vector3(0f, 360f, 0f);
     [SerializeField] private Ease _riseEase = Ease.OutQuad;
     [SerializeField] private Ease _fallEase = Ease.InOutSine;
@@ -39,8 +39,7 @@ public class ItemDropPlant : PlantBase, IInteractable
     private bool _isPulling;
     private bool _hasSpawned;
 
-    [SerializeField] private float _interactDuration = 0.1f;
-    public float InteractDuration => _interactDuration;
+    public float InteractDuration => _pullDuration;
 
     private void Start()
     {
@@ -53,12 +52,6 @@ public class ItemDropPlant : PlantBase, IInteractable
             _player = FindFirstObjectByType<PlayerControl>();
 
         SetState(true);
-    }
-
-    private void OnDestroy()
-    {
-        if (_isPulling)
-            SetPlayerMovable(true);
     }
 
     public bool CanInteract()
@@ -75,8 +68,7 @@ public class ItemDropPlant : PlantBase, IInteractable
         _pullCount++;
         _isPulling = true;
 
-        SetPlayerMovable(false);
-
+        var token = _player.IgnoreMoveInput.RegisterFlag();
         bool isFinalPull = _pullCount >= _requiredPullCount;
 
         if (isFinalPull)
@@ -90,14 +82,12 @@ public class ItemDropPlant : PlantBase, IInteractable
             ApplyLeavesMaterial(_pullCount - 1);
         }
 
-        DOVirtual.DelayedCall(_pullDuration, OnPullFinished)
+        DOVirtual.DelayedCall(_pullDuration, () =>
+        {
+            _isPulling = false;
+            _player.IgnoreMoveInput.UnregisterFlag(token);
+        })
                  .SetLink(gameObject);
-    }
-
-    private void OnPullFinished()
-    {
-        _isPulling = false;
-        SetPlayerMovable(true);
     }
 
     private void ApplyLeavesMaterial(int index)
@@ -110,12 +100,6 @@ public class ItemDropPlant : PlantBase, IInteractable
 
         foreach (Renderer r in _stageLeavesObject.GetComponentsInChildren<Renderer>())
             r.material = _pullStageMaterials[index];
-    }
-
-    private void SetPlayerMovable(bool movable)
-    {
-        //if (_player != null)
-        //    _player.IsMovingInteract = movable;
     }
 
     private void Spawn()
